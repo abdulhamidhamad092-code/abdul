@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usajili wa Darasa - LDS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Rangi Maalum zilizombwa: Bluu (#003366) na Manjano (#FFCC00) */
+        :root {
+            --primary-blue: #003366;
+            --primary-yellow: #FFCC00;
+            --dark-blue: #002244;
+        }
+        .bg-blue-custom { background-color: var(--primary-blue); }
+        .bg-yellow-custom { background-color: var(--primary-yellow); }
+        .text-blue-custom { color: var(--primary-blue); }
+        .border-blue-custom { border-color: var(--primary-blue); }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col justify-between font-sans">
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border-t-8 border-blue-custom" id="formContainer">
+            
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 bg-blue-custom rounded-full flex items-center justify-center mx-auto mb-2 text-white font-bold text-xl shadow-md border-4 border-yellow-custom">
+                    LDS
+                </div>
+                <h2 class="text-2xl font-bold text-blue-custom">Usajili wa Darasa</h2>
+                <p class="text-gray-500 text-sm">Jaza fomu hii kwa usahihi kujiunga</p>
+            </div>
+
+            <form id="registrationForm" onsubmit="handleRegister(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Jina Kamili</label>
+                    <input type="text" id="fullname" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 border-gray-300" placeholder="Mf. John Doe">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Namba ya Simu</label>
+                    <input type="tel" id="phone" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 border-gray-300" placeholder="Mf. 0712345678">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Neno la Siri (Password)</label>
+                    <input type="password" id="password" minlength="6" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 border-gray-300" placeholder="Angalau herufi 6">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Kiwango cha Elimu</label>
+                    <select id="education" required class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-900 border-gray-300 bg-white">
+                        <option value="">Chagua Kiwango</option>
+                        <option value="Sekondari">Sekondari</option>
+                        <option value="Stashahada (Diploma)">Stashahada (Diploma)</option>
+                        <option value="Shahada (Degree)">Shahada (Degree)</option>
+                        <option value="Nyinginezo">Nyinginezo</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-custom hover:bg-opacity-90 text-white font-bold py-3 px-4 rounded-lg transition duration-300 shadow-md">
+                    Jisajili Sasa
+                </button>
+            </form>
+        </div>
+
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border-t-8 border-yellow-custom text-center hidden" id="successContainer">
+            <div class="w-16 h-16 bg-yellow-custom text-blue-custom rounded-full flex items-center justify-center mx-auto mb-4 text-3xl font-bold animate-bounce">
+                ✓
+            </div>
+            <h2 class="text-2xl font-bold text-blue-custom mb-2">Hongera!</h2>
+            <p class="text-gray-600 mb-6">Usajili wako umekamilika kikamilifu. Taarifa zako zimehifadhiwa.</p>
+            <button onclick="resetForm()" class="bg-blue-custom text-white font-semibold py-2 px-6 rounded-lg hover:bg-opacity-90 transition">
+                Sajili Mwingine
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-blue-custom text-white text-center py-4 border-t-4 border-yellow-custom text-sm font-semibold tracking-wider">
+        Powered by: <span class="text-yellow-custom">LIKINDY DIGITAL SOLUTION</span>
+    </footer>
+
+    <script>
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            // Kuchukua Data
+            const fullname = document.getElementById('fullname').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const education = document.getElementById('education').value;
+
+            // Uthibitisho wa ziada (Validation)
+            if(fullname === "" || phone === "" || password === "" || education === "") {
+                alert("Tafadhali jaza nafasi zote!");
+                return;
+            }
+
+            // Kupata muda na tarehe ya sasa
+            const sasa = new Date();
+            const tarehe = sasa.toLocaleDateString('sw-TZ');
+            const muda = sasa.toLocaleTimeString('sw-TZ');
+
+            // Kutengeneza object ya mwanafunzi
+            const mwanafunzi mpya = { fullname, phone, education, tarehe, muda };
+
+            // Kuhifadhi kwenye LocalStorage (Ili admin aione kwenye kivinjari hiki hiki)
+            let wanafunzi = JSON.parse(localStorage.getItem('wanafunzi')) || [];
+            wanafunzi.push(mpya);
+            localStorage.setItem('wanafunzi', JSON.stringify(wanafunzi));
+
+            // Kuonesha ukurasa wa shukrani
+            document.getElementById('formContainer').classList.add('hidden');
+            document.getElementById('successContainer').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('registrationForm').reset();
+            document.getElementById('successContainer').classList.add('hidden');
+            document.getElementById('formContainer').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
